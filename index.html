@@ -64,6 +64,10 @@
       box-shadow:inset 0 0 0 2px rgba(255,249,235,.65),0 0 0 2px var(--accent)
     }
     .nav-spacer{flex:1}
+    .nav-actions{display:flex;align-items:center;gap:9px}
+    .language-switch{display:flex;align-items:center;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+    .language-switch button{border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:999px;font-weight:800;font-size:12px}
+    .language-switch button.active{background:var(--accent);color:#fff9eb}
     .btn{
       border:1px solid var(--line);background:var(--paper);color:var(--ink);
       padding:11px 16px;border-radius:999px;font-weight:700;box-shadow:none;
@@ -113,8 +117,10 @@
       transition:.2s ease;
     }
     .card:hover{transform:translateY(-4px);box-shadow:0 18px 50px rgba(58,66,84,.16)}
-    .card-image{aspect-ratio:16/10;background:var(--accent-2);overflow:hidden}
+    .card-image{aspect-ratio:16/10;background:var(--accent-2);overflow:hidden;position:relative}
     .card-image img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+    .placeholder-badge{display:none;position:absolute;right:12px;bottom:12px;background:rgba(63,43,32,.86);color:#fff9eb;border:1px solid rgba(255,249,235,.5);padding:7px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.02em}
+    .is-placeholder .placeholder-badge{display:block}
     .card:hover .card-image img{transform:scale(1.025)}
     .card-content{padding:22px;display:flex;flex-direction:column;flex:1}
     .card-top{display:flex;justify-content:space-between;gap:12px}
@@ -145,7 +151,8 @@
     .recipe-title{font-family:Georgia,serif;font-size:clamp(36px,6vw,55px);line-height:1;margin:5px 0 8px}
     .recipe-meta{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 25px}
     .recipe-meta span{background:rgba(231,189,119,.28);border-radius:999px;padding:8px 11px;color:var(--muted);font-size:13px;font-weight:700}
-    .recipe-photo{width:100%;max-height:430px;object-fit:cover;display:block;border-radius:22px;margin:18px 0 24px;background:var(--accent-2)}
+    .recipe-photo-wrap{position:relative;margin:18px 0 24px}
+    .recipe-photo{width:100%;max-height:430px;object-fit:cover;display:block;border-radius:22px;background:var(--accent-2)}
     .recipe-lead{font-size:17px;color:var(--muted);padding-bottom:22px;border-bottom:1px solid var(--line)}
     .recipe-layout{display:grid;grid-template-columns:260px 1fr;gap:34px;margin-top:24px}
     .recipe-layout h3{font-family:Georgia,serif;font-size:24px;margin:0 0 12px}
@@ -175,6 +182,13 @@
     .photo-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
     .photo-actions .btn{padding:8px 12px;font-size:13px}
     .form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+    .translation-panel{border:1px solid var(--line);border-radius:18px;padding:0 16px 16px;background:rgba(234,211,164,.12)}
+    .translation-panel summary{cursor:pointer;font-weight:850;color:var(--accent);padding:15px 0}
+    .github-guide{display:grid;gap:18px}
+    .github-guide ol{margin:0;padding-left:22px}
+    .github-guide li{margin-bottom:10px}
+    .filename-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;background:rgba(234,211,164,.23);padding:15px;border-radius:16px}
+    .filename-list code{font-size:12px;overflow-wrap:anywhere;color:var(--ink)}
     .danger{color:#a14040}
     @media(max-width:880px){
       .grid{grid-template-columns:repeat(2,1fr)}
@@ -187,6 +201,11 @@
       .wrap{padding:0 15px}
       .nav{height:66px}
       .brand-text{display:none}
+      .nav-actions{gap:5px}
+      .nav-actions>.btn:not(.btn-primary){display:none}
+      .btn{padding:10px 12px}
+      #addRecipeTop{font-size:0}
+      #addRecipeTop::after{content:"＋";font-size:19px}
       .hero{margin-top:30px;padding:48px 22px 36px;background:#fff4dc}
       .hero p{font-size:16px}
       .grid{grid-template-columns:1fr}
@@ -195,6 +214,7 @@
       .modal-body{padding:20px}
       .modal-head{padding:18px 20px}
       .recipe-layout{gap:22px}
+      .filename-list{grid-template-columns:1fr}
     }
   </style>
 </head>
@@ -203,27 +223,34 @@
   <div class="wrap nav">
     <div class="brand">
       <div class="brand-mark">✦</div>
-      <div class="brand-text">Книга семейных рецептов</div>
+      <div class="brand-text" data-i18n="brand">Книга семейных рецептов</div>
     </div>
     <div class="nav-spacer"></div>
-    <button class="btn btn-primary" id="addRecipeTop">＋ Добавить рецепт</button>
+    <div class="nav-actions">
+      <button class="btn" id="photoGuideTop" data-i18n="photoGuide">📷 Фото через GitHub</button>
+      <div class="language-switch" aria-label="Language">
+        <button type="button" id="langRu" class="active">RU</button>
+        <button type="button" id="langEn">EN</button>
+      </div>
+      <button class="btn btn-primary" id="addRecipeTop" data-i18n="addRecipeTop">＋ Добавить рецепт</button>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="hero">
     <div class="byline">by blueberrymasha</div>
-    <div class="eyebrow">Рецепты, которые хочется сохранить</div>
-    <h1>Книга семейных рецептов</h1>
-    <p>Здесь собраны рецепты нашей большой семьи: Карих, Пирожниковых, Болбенковых, Щербаковых, Ноздриных, Соколовых и других. Список пополняется!</p>
+    <div class="eyebrow" data-i18n="heroEyebrow">Рецепты, которые хочется сохранить</div>
+    <h1 data-i18n="heroTitle">Книга семейных рецептов</h1>
+    <p data-i18n="heroDescription">Здесь собраны рецепты нашей большой семьи: Карих, Пирожниковых, Болбенковых, Щербаковых, Ноздриных, Соколовых и других. Список пополняется!</p>
     <div class="hero-actions">
-      <button class="btn btn-primary" id="addRecipeHero">Добавить новый рецепт</button>
-      <button class="btn" onclick="document.querySelector('#recipes').scrollIntoView()">Смотреть рецепты</button>
+      <button class="btn btn-primary" id="addRecipeHero" data-i18n="addNewRecipe">Добавить новый рецепт</button>
+      <button class="btn" onclick="document.querySelector('#recipes').scrollIntoView()" data-i18n="viewRecipes">Смотреть рецепты</button>
     </div>
     <div class="stats">
-      <span><strong id="recipeCount">0</strong>рецептов</span>
-      <span><strong id="authorCount">0</strong>авторов</span>
-      <span><strong id="categoryCount">0</strong>категорий</span>
+      <span><strong id="recipeCount">0</strong><span data-i18n="recipesStat">рецептов</span></span>
+      <span><strong id="authorCount">0</strong><span data-i18n="authorsStat">авторов</span></span>
+      <span><strong id="categoryCount">0</strong><span data-i18n="categoriesStat">категорий</span></span>
     </div>
   </section>
 
@@ -231,15 +258,15 @@
     <div class="toolbar">
       <div class="search">
         <span>⌕</span>
-        <input id="searchInput" placeholder="Найти рецепт или ингредиент…" autocomplete="off" />
+        <input id="searchInput" placeholder="Найти рецепт или ингредиент…" autocomplete="off" data-i18n-placeholder="searchPlaceholder" />
       </div>
       <div class="chips" id="categoryChips"></div>
     </div>
 
     <div class="section-title">
       <div>
-        <div class="eyebrow" style="margin-bottom:6px">Семейная коллекция</div>
-        <h2>Все рецепты</h2>
+        <div class="eyebrow" style="margin-bottom:6px" data-i18n="collection">Семейная коллекция</div>
+        <h2 data-i18n="allRecipes">Все рецепты</h2>
       </div>
       <p id="resultLabel"></p>
     </div>
@@ -248,12 +275,12 @@
 </main>
 
 <footer>
-  <div class="wrap">Сделано для семьи ♥ Рецепты сохраняются прямо на этом устройстве.</div>
+  <div class="wrap" data-i18n="footer">Сделано для семьи ♥ Рецепты сохраняются прямо на этом устройстве.</div>
 </footer>
 
 <dialog id="recipeDialog">
   <div class="modal-head">
-    <h2>Рецепт</h2>
+    <h2 data-i18n="recipe">Рецепт</h2>
     <button class="x" aria-label="Закрыть" onclick="recipeDialog.close()">×</button>
   </div>
   <div class="modal-body" id="recipeDialogBody"></div>
@@ -267,6 +294,7 @@
   <div class="modal-body">
     <form id="recipeForm">
       <input type="hidden" id="editId" />
+      <div class="eyebrow" style="margin:0">Русская версия</div>
       <div class="form-row">
         <label>Название
           <input id="title" required placeholder="Например, Наполеон" />
@@ -286,6 +314,7 @@
             <option>Салаты</option>
             <option>Заготовки</option>
             <option>Завтраки</option>
+            <option>Закуски</option>
             <option>Другое</option>
           </select>
         </label>
@@ -321,6 +350,41 @@
       <label>Семейный секрет / заметка
         <textarea id="note" placeholder="Например, бабушка всегда добавляла ещё щепотку…"></textarea>
       </label>
+      <details class="translation-panel" open>
+        <summary>English version</summary>
+        <div style="display:grid;gap:17px">
+          <div class="form-row">
+            <label>Title
+              <input id="titleEn" required placeholder="For example, Napoleon" />
+            </label>
+            <label>Author
+              <input id="authorEn" required placeholder="For example, from Mum" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Category
+              <select id="categoryEn">
+                <option>Main Dishes</option><option>Soups</option><option>Baking</option><option>Desserts</option><option>Drinks</option><option>Salads</option><option>Preserves</option><option>Breakfast</option><option>Appetizers</option><option>Other</option>
+              </select>
+            </label>
+            <label>Time
+              <input id="timeEn" placeholder="For example, 1 hr 30 min" />
+            </label>
+          </div>
+          <label>Short description
+            <textarea id="descriptionEn" required placeholder="The same description in English"></textarea>
+          </label>
+          <label>Ingredients
+            <textarea id="ingredientsEn" required placeholder="One ingredient per line"></textarea>
+          </label>
+          <label>Method
+            <textarea id="stepsEn" required placeholder="One step per line"></textarea>
+          </label>
+          <label>Family secret / note
+            <textarea id="noteEn" placeholder="The same note in English"></textarea>
+          </label>
+        </div>
+      </details>
       <div class="form-actions">
         <button type="button" class="btn" onclick="formDialog.close()">Отмена</button>
         <button type="submit" class="btn btn-primary">Сохранить рецепт</button>
@@ -329,6 +393,23 @@
   </div>
 </dialog>
 
+<dialog id="photoGuideDialog">
+  <div class="modal-head">
+    <h2 id="photoGuideTitle">Фото через GitHub</h2>
+    <button class="x" aria-label="Close" onclick="photoGuideDialog.close()">×</button>
+  </div>
+  <div class="modal-body github-guide">
+    <p id="photoGuideIntro"></p>
+    <ol id="photoGuideSteps"></ol>
+    <a class="btn btn-primary" id="githubUploadLink" href="https://github.com/mariekarikh-cmd/family-recipes/upload/main/photos" target="_blank" rel="noopener">Открыть загрузку GitHub</a>
+    <div>
+      <div class="eyebrow" id="filenameTitle">Точные имена файлов</div>
+      <div class="filename-list" id="filenameList"></div>
+    </div>
+  </div>
+</dialog>
+
+<script src="translations-en.js"></script>
 <script>
 const starterRecipes = [
   {
@@ -832,7 +913,15 @@ const starterRecipes = [
 
 const STORAGE_KEY = "familyRecipeBook_v5";
 const META_MIGRATION_KEY = "familyRecipeBook_titles_authors_20260907";
+const EN_MIGRATION_KEY = "familyRecipeBook_english_20260916_v1";
+const LANGUAGE_KEY = "familyRecipeBook_language";
+const PHOTO_VERSION = "20260916";
+const UI = {
+  ru:{brand:"Книга семейных рецептов",photoGuide:"📷 Фото через GitHub",addRecipeTop:"＋ Добавить рецепт",heroEyebrow:"Рецепты, которые хочется сохранить",heroTitle:"Книга семейных рецептов",heroDescription:"Здесь собраны рецепты нашей большой семьи: Карих, Пирожниковых, Болбенковых, Щербаковых, Ноздриных, Соколовых и других. Список пополняется!",addNewRecipe:"Добавить новый рецепт",viewRecipes:"Смотреть рецепты",recipesStat:"рецептов",authorsStat:"авторов",categoriesStat:"категорий",searchPlaceholder:"Найти рецепт или ингредиент…",collection:"Семейная коллекция",allRecipes:"Все рецепты",footer:"Сделано для семьи ♥ Рецепты сохраняются прямо на этом устройстве.",recipe:"Рецепт",all:"Все",shown:"Показано {shown} из {total}",empty:"Ничего не найдено.",emptyHelp:"Попробуйте другой запрос или добавьте новый семейный рецепт.",other:"Другое",familyRecipe:"Семейный рецепт",open:"Открыть →",ingredients:"Ингредиенты",method:"Приготовление",secret:"Семейный секрет",print:"Распечатать",edit:"Редактировать",remove:"Удалить",addForm:"Добавить рецепт",editForm:"Редактировать рецепт",deleteConfirm:"Удалить этот рецепт из книги?",mismatch:"В русской и английской версиях должно быть одинаковое количество ингредиентов и шагов.",saveError:"Не удалось сохранить рецепт: в браузере закончилось место для фотографий. Удалите фото из другого рецепта или выберите файл меньшего размера.",photoGuideTitle:"Фото через GitHub",photoGuideIntro:"Загрузите настоящее фото в папку photos с точным именем рецепта. Сайт автоматически покажет его вместо временной картинки.",photoGuideSteps:["Подготовьте горизонтальный JPG, желательно не меньше 1600 × 1000 px.","Нажмите кнопку ниже и перетащите файл на страницу GitHub.","Назовите файл строго как в списке, только маленькими латинскими буквами.","Нажмите Commit changes. После обновления GitHub Pages отметка Real pic to be added исчезнет."],upload:"Открыть загрузку GitHub",filenames:"Точные имена файлов"},
+  en:{brand:"Family Recipe Book",photoGuide:"📷 Photos via GitHub",addRecipeTop:"＋ Add recipe",heroEyebrow:"Recipes worth keeping",heroTitle:"Family Recipe Book",heroDescription:"Recipes from our big family, including the Karikh, Pirozhnikov, Bolbenkov, Shcherbakov, Nozdrin, Sokolov families, and others. The collection keeps growing!",addNewRecipe:"Add a new recipe",viewRecipes:"View recipes",recipesStat:"recipes",authorsStat:"authors",categoriesStat:"categories",searchPlaceholder:"Find a recipe or ingredient…",collection:"Family collection",allRecipes:"All recipes",footer:"Made for the family ♥ Recipes are saved on this device.",recipe:"Recipe",all:"All",shown:"Showing {shown} of {total}",empty:"Nothing found.",emptyHelp:"Try another search or add a new family recipe.",other:"Other",familyRecipe:"Family Recipe",open:"Open →",ingredients:"Ingredients",method:"Method",secret:"Family secret",print:"Print",edit:"Edit",remove:"Delete",addForm:"Add recipe",editForm:"Edit recipe",deleteConfirm:"Delete this recipe from the book?",mismatch:"The Russian and English versions must have the same number of ingredients and steps.",saveError:"The recipe could not be saved because the browser has run out of photo storage. Remove a photo from another recipe or choose a smaller file.",photoGuideTitle:"Photos via GitHub",photoGuideIntro:"Upload the real photo to the photos folder using the recipe's exact filename. The site will automatically replace the temporary image.",photoGuideSteps:["Prepare a horizontal JPG, ideally at least 1600 × 1000 px.","Use the button below and drag the file onto the GitHub page.","Use the exact lowercase Latin filename from the list.","Click Commit changes. Once GitHub Pages updates, the Real pic to be added label will disappear."],upload:"Open GitHub upload",filenames:"Exact filenames"}
+};
 let storageAvailable = true;
+let currentLanguage = safeGet(LANGUAGE_KEY)==="en" ? "en" : "ru";
 let recipes = loadRecipes();
 let activeCategory = "Все";
 
@@ -859,14 +948,20 @@ function loadRecipes(){
         current=saved.map(recipe=>canonicalMeta.has(recipe.id)?{...recipe,...canonicalMeta.get(recipe.id)}:recipe);
       }
       const knownIds=new Set(current.map(recipe=>recipe.id));
-      const merged=[...current,...starterRecipes.filter(recipe=>!knownIds.has(recipe.id))];
+      const needsEnglishMigration=!safeGet(EN_MIGRATION_KEY);
+      if(needsEnglishMigration){
+        current=current.map(recipe=>EN_RECIPES[recipe.id]?{...recipe,en:EN_RECIPES[recipe.id]}:recipe);
+      }
+      const merged=[...current,...starterRecipes.filter(recipe=>!knownIds.has(recipe.id)).map(recipe=>({...recipe,en:EN_RECIPES[recipe.id]||null}))];
       const persisted=safeSet(STORAGE_KEY,JSON.stringify(merged));
       if(persisted && needsMetaMigration) safeSet(META_MIGRATION_KEY,"1");
+      if(persisted && needsEnglishMigration) safeSet(EN_MIGRATION_KEY,"1");
       return merged;
     }
   }catch(e){}
-  if(safeSet(STORAGE_KEY,JSON.stringify(starterRecipes))) safeSet(META_MIGRATION_KEY,"1");
-  return JSON.parse(JSON.stringify(starterRecipes));
+  const fresh=starterRecipes.map(recipe=>({...recipe,en:EN_RECIPES[recipe.id]||null}));
+  if(safeSet(STORAGE_KEY,JSON.stringify(fresh))){ safeSet(META_MIGRATION_KEY,"1"); safeSet(EN_MIGRATION_KEY,"1"); }
+  return JSON.parse(JSON.stringify(fresh));
 }
 function saveRecipes(){ return safeSet(STORAGE_KEY, JSON.stringify(recipes)); }
 
@@ -875,6 +970,7 @@ const searchInput = document.getElementById("searchInput");
 const chips = document.getElementById("categoryChips");
 const recipeDialog = document.getElementById("recipeDialog");
 const formDialog = document.getElementById("formDialog");
+const photoGuideDialog = document.getElementById("photoGuideDialog");
 const form = document.getElementById("recipeForm");
 const photoInput = document.getElementById("photo");
 const photoData = document.getElementById("photoData");
@@ -888,6 +984,28 @@ function esc(s=""){
 function safePhoto(src=""){
   return /^data:image\/(?:jpeg|png|webp);base64,/i.test(src) ? src : "";
 }
+function localizedRecipe(recipe){
+  return currentLanguage==="en" && recipe.en ? {...recipe,...recipe.en} : recipe;
+}
+function recipeImage(recipe,context="card"){
+  const local=safePhoto(recipe.photo);
+  const title=localizedRecipe(recipe).title;
+  if(local) return context==="card"
+    ? `<div class="card-image"><img src="${esc(local)}" alt="${esc(title)}" loading="lazy"></div>`
+    : `<div class="recipe-photo-wrap"><img class="recipe-photo" src="${esc(local)}" alt="${esc(title)}"></div>`;
+  if(!EN_RECIPES[recipe.id]) return "";
+  const real=`photos/${encodeURIComponent(recipe.id)}.jpg?v=${PHOTO_VERSION}`;
+  const fallback=`photos/placeholders/${encodeURIComponent(recipe.id)}.jpg?v=${PHOTO_VERSION}`;
+  return context==="card"
+    ? `<div class="card-image"><img src="${real}" data-fallback="${fallback}" alt="${esc(title)}" loading="lazy" onerror="usePhotoFallback(this)"><span class="placeholder-badge">Real pic to be added</span></div>`
+    : `<div class="recipe-photo-wrap"><img class="recipe-photo" src="${real}" data-fallback="${fallback}" alt="${esc(title)}" onerror="usePhotoFallback(this)"><span class="placeholder-badge">Real pic to be added</span></div>`;
+}
+window.usePhotoFallback=function(image){
+  if(image.dataset.fallbackUsed) return;
+  image.dataset.fallbackUsed="1";
+  image.closest(".card-image,.recipe-photo-wrap")?.classList.add("is-placeholder");
+  image.src=image.dataset.fallback;
+};
 function setPhotoPreview(src=""){
   const safe = safePhoto(src);
   photoData.value=safe;
@@ -938,74 +1056,80 @@ function iconFor(cat){
 }
 function updateStats(){
   document.getElementById("recipeCount").textContent=recipes.length;
-  document.getElementById("authorCount").textContent=new Set(recipes.map(r=>r.author).filter(Boolean)).size;
+  document.getElementById("authorCount").textContent=new Set(recipes.map(r=>localizedRecipe(r).author).filter(Boolean)).size;
   document.getElementById("categoryCount").textContent=new Set(recipes.map(r=>r.category).filter(Boolean)).size;
 }
 function renderChips(){
   const cats=["Все",...Array.from(new Set(recipes.map(r=>r.category).filter(Boolean)))];
-  chips.innerHTML=cats.map(c=>`<button class="chip ${c===activeCategory?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  chips.innerHTML=cats.map(c=>{
+    const recipe=recipes.find(r=>r.category===c);
+    const label=c==="Все"?UI[currentLanguage].all:(currentLanguage==="en" && recipe?.en?.category ? recipe.en.category : c);
+    return `<button class="chip ${c===activeCategory?'active':''}" data-cat="${esc(c)}">${esc(label)}</button>`;
+  }).join("");
   chips.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;renderChips();renderRecipes();});
 }
 function filteredRecipes(){
   const q=searchInput.value.trim().toLowerCase();
   return recipes.filter(r=>{
     const catOk=activeCategory==="Все" || r.category===activeCategory;
-    const blob=[r.title,r.author,r.category,r.description,...(r.ingredients||[])].join(" ").toLowerCase();
+    const en=r.en||{};
+    const blob=[r.title,r.author,r.category,r.description,...(r.ingredients||[]),en.title,en.author,en.category,en.description,...(en.ingredients||[])].join(" ").toLowerCase();
     return catOk && (!q || blob.includes(q));
   });
 }
 function renderRecipes(){
   const list=filteredRecipes();
-  document.getElementById("resultLabel").textContent=`Показано ${list.length} из ${recipes.length}`;
+  document.getElementById("resultLabel").textContent=UI[currentLanguage].shown.replace("{shown}",list.length).replace("{total}",recipes.length);
   if(!list.length){
-    grid.innerHTML=`<div class="empty"><strong>Ничего не найдено.</strong><br>Попробуйте другой запрос или добавьте новый семейный рецепт.</div>`;
+    grid.innerHTML=`<div class="empty"><strong>${UI[currentLanguage].empty}</strong><br>${UI[currentLanguage].emptyHelp}</div>`;
     return;
   }
-  grid.innerHTML=list.map(r=>`
+  grid.innerHTML=list.map(source=>{const r=localizedRecipe(source); return `
     <article class="card" onclick="openRecipe('${r.id}')">
-      ${safePhoto(r.photo)?`<div class="card-image"><img src="${esc(safePhoto(r.photo))}" alt="${esc(r.title)}" loading="lazy"></div>`:""}
+      ${recipeImage(source,"card")}
       <div class="card-content">
         <div class="card-top">
           <div class="icon">${esc(r.icon || iconFor(r.category))}</div>
-          <div class="tag">${esc(r.category||"Другое")}</div>
+          <div class="tag">${esc(r.category||UI[currentLanguage].other)}</div>
         </div>
         <h3>${esc(r.title)}</h3>
-        <div class="author">${esc(r.author||"Семейный рецепт")}</div>
+        <div class="author">${esc(r.author||UI[currentLanguage].familyRecipe)}</div>
         <div class="desc">${esc(r.description||"")}</div>
         <div class="card-bottom">
           <span>${esc(r.time||"")}</span>
-          <span class="open-link">Открыть →</span>
+          <span class="open-link">${UI[currentLanguage].open}</span>
         </div>
       </div>
-    </article>`).join("");
+    </article>`}).join("");
 }
 window.openRecipe=function(id){
-  const r=recipes.find(x=>x.id===id); if(!r) return;
+  const source=recipes.find(x=>x.id===id); if(!source) return;
+  const r=localizedRecipe(source);
   const isStarter=false;
   document.getElementById("recipeDialogBody").innerHTML=`
-    <div class="eyebrow">${esc(r.author||"Семейный рецепт")}</div>
+    <div class="eyebrow">${esc(r.author||UI[currentLanguage].familyRecipe)}</div>
     <div class="recipe-title">${esc(r.title)}</div>
     <div class="recipe-meta">
-      <span>${esc(r.category||"Другое")}</span>
+      <span>${esc(r.category||UI[currentLanguage].other)}</span>
       ${r.time?`<span>⏱ ${esc(r.time)}</span>`:""}
     </div>
-    ${safePhoto(r.photo)?`<img class="recipe-photo" src="${esc(safePhoto(r.photo))}" alt="${esc(r.title)}">`:""}
+    ${recipeImage(source,"modal")}
     ${r.description?`<div class="recipe-lead">${esc(r.description)}</div>`:""}
     <div class="recipe-layout">
       <div>
-        <h3>Ингредиенты</h3>
+        <h3>${UI[currentLanguage].ingredients}</h3>
         <ul class="ingredients">${(r.ingredients||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       </div>
       <div>
-        <h3>Приготовление</h3>
+        <h3>${UI[currentLanguage].method}</h3>
         <ol class="steps">${(r.steps||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
-        ${r.note?`<div class="note"><strong>Семейный секрет</strong><br>${esc(r.note)}</div>`:""}
+        ${r.note?`<div class="note"><strong>${UI[currentLanguage].secret}</strong><br>${esc(r.note)}</div>`:""}
       </div>
     </div>
     <div class="modal-actions">
-      <button class="btn" onclick="window.print()">Распечатать</button>
-      <button class="btn" onclick="editRecipe('${r.id}')">Редактировать</button>
-      ${!isStarter?`<button class="btn danger" onclick="deleteRecipe('${r.id}')">Удалить</button>`:""}
+      <button class="btn" onclick="window.print()">${UI[currentLanguage].print}</button>
+      <button class="btn" onclick="editRecipe('${r.id}')">${UI[currentLanguage].edit}</button>
+      ${!isStarter?`<button class="btn danger" onclick="deleteRecipe('${r.id}')">${UI[currentLanguage].remove}</button>`:""}
     </div>`;
   recipeDialog.showModal();
 }
@@ -1013,16 +1137,17 @@ function openForm(){
   form.reset();
   setPhotoPreview("");
   document.getElementById("editId").value="";
-  document.getElementById("formTitle").textContent="Добавить рецепт";
+  document.getElementById("formTitle").textContent=UI[currentLanguage].addForm;
   formDialog.showModal();
 }
 document.getElementById("addRecipeTop").onclick=openForm;
 document.getElementById("addRecipeHero").onclick=openForm;
+document.getElementById("photoGuideTop").onclick=()=>photoGuideDialog.showModal();
 
 window.editRecipe=function(id){
   const r=recipes.find(x=>x.id===id); if(!r) return;
   recipeDialog.close();
-  document.getElementById("formTitle").textContent="Редактировать рецепт";
+  document.getElementById("formTitle").textContent=UI[currentLanguage].editForm;
   document.getElementById("editId").value=r.id;
   document.getElementById("title").value=r.title||"";
   document.getElementById("author").value=r.author||"";
@@ -1033,10 +1158,19 @@ window.editRecipe=function(id){
   document.getElementById("ingredients").value=(r.ingredients||[]).join("\n");
   document.getElementById("steps").value=(r.steps||[]).join("\n");
   document.getElementById("note").value=r.note||"";
+  const en=r.en||{};
+  document.getElementById("titleEn").value=en.title||"";
+  document.getElementById("authorEn").value=en.author||"";
+  document.getElementById("categoryEn").value=en.category||"Other";
+  document.getElementById("timeEn").value=en.time||"";
+  document.getElementById("descriptionEn").value=en.description||"";
+  document.getElementById("ingredientsEn").value=(en.ingredients||[]).join("\n");
+  document.getElementById("stepsEn").value=(en.steps||[]).join("\n");
+  document.getElementById("noteEn").value=en.note||"";
   formDialog.showModal();
 }
 window.deleteRecipe=function(id){
-  if(!confirm("Удалить этот рецепт из книги?")) return;
+  if(!confirm(UI[currentLanguage].deleteConfirm)) return;
   recipes=recipes.filter(r=>r.id!==id);
   saveRecipes(); recipeDialog.close(); refresh();
 }
@@ -1044,6 +1178,11 @@ form.onsubmit=(e)=>{
   e.preventDefault();
   const previousRecipes=recipes.slice();
   const editId=document.getElementById("editId").value;
+  const ingredients=document.getElementById("ingredients").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const steps=document.getElementById("steps").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const ingredientsEn=document.getElementById("ingredientsEn").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const stepsEn=document.getElementById("stepsEn").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  if(ingredients.length!==ingredientsEn.length || steps.length!==stepsEn.length){ alert(UI[currentLanguage].mismatch); return; }
   const data={
     id:editId || ("recipe-"+Date.now()),
     title:document.getElementById("title").value.trim(),
@@ -1052,10 +1191,20 @@ form.onsubmit=(e)=>{
     time:document.getElementById("time").value.trim(),
     description:document.getElementById("description").value.trim(),
     photo:photoData.value,
-    ingredients:document.getElementById("ingredients").value.split("\n").map(x=>x.trim()).filter(Boolean),
-    steps:document.getElementById("steps").value.split("\n").map(x=>x.trim()).filter(Boolean),
+    ingredients,
+    steps,
     note:document.getElementById("note").value.trim(),
-    icon:iconFor(document.getElementById("category").value)
+    icon:iconFor(document.getElementById("category").value),
+    en:{
+      title:document.getElementById("titleEn").value.trim(),
+      author:document.getElementById("authorEn").value.trim() || "Family Recipe",
+      category:document.getElementById("categoryEn").value,
+      time:document.getElementById("timeEn").value.trim(),
+      description:document.getElementById("descriptionEn").value.trim(),
+      ingredients:ingredientsEn,
+      steps:stepsEn,
+      note:document.getElementById("noteEn").value.trim()
+    }
   };
   if(editId){
     recipes=recipes.map(r=>r.id===editId?data:r);
@@ -1063,7 +1212,7 @@ form.onsubmit=(e)=>{
   const saved=saveRecipes();
   if(!saved){
     recipes=previousRecipes;
-    alert("Не удалось сохранить рецепт: в браузере закончилось место для фотографий. Удалите фото из другого рецепта или выберите файл меньшего размера.");
+    alert(UI[currentLanguage].saveError);
     return;
   }
   formDialog.close();
@@ -1094,8 +1243,27 @@ removePhotoButton.addEventListener("click",()=>{
   setPhotoPreview("");
 });
 searchInput.addEventListener("input",renderRecipes);
+function applyLanguage(){
+  const t=UI[currentLanguage];
+  document.documentElement.lang=currentLanguage;
+  document.title=t.heroTitle;
+  document.querySelectorAll("[data-i18n]").forEach(node=>{const key=node.dataset.i18n;if(t[key]) node.textContent=t[key];});
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(node=>{const key=node.dataset.i18nPlaceholder;if(t[key]) node.placeholder=t[key];});
+  document.getElementById("langRu").classList.toggle("active",currentLanguage==="ru");
+  document.getElementById("langEn").classList.toggle("active",currentLanguage==="en");
+  document.getElementById("photoGuideTitle").textContent=t.photoGuideTitle;
+  document.getElementById("photoGuideIntro").textContent=t.photoGuideIntro;
+  document.getElementById("photoGuideSteps").innerHTML=t.photoGuideSteps.map(step=>`<li>${esc(step)}</li>`).join("");
+  document.getElementById("githubUploadLink").textContent=t.upload;
+  document.getElementById("filenameTitle").textContent=t.filenames;
+  refresh();
+}
+function setLanguage(language){currentLanguage=language;safeSet(LANGUAGE_KEY,language);applyLanguage();}
+document.getElementById("langRu").onclick=()=>setLanguage("ru");
+document.getElementById("langEn").onclick=()=>setLanguage("en");
+document.getElementById("filenameList").innerHTML=starterRecipes.map(recipe=>`<code>${esc(recipe.id)}.jpg</code>`).join("");
 function refresh(){updateStats();renderChips();renderRecipes();}
-refresh();
+applyLanguage();
 </script>
 </body>
 </html>
