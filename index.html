@@ -217,6 +217,7 @@
       .filename-list{grid-template-columns:1fr}
     }
   </style>
+<link rel="stylesheet" href="redesign.css">
 </head>
 <body>
 <header>
@@ -227,6 +228,7 @@
     </div>
     <div class="nav-spacer"></div>
     <div class="nav-actions">
+      <button class="btn" id="shopTop" data-i18n="shopTop">Покупки</button>
       <button class="btn" id="photoGuideTop" data-i18n="photoGuide">📷 Фото через GitHub</button>
       <div class="language-switch" aria-label="Language">
         <button type="button" id="langRu" class="active">RU</button>
@@ -239,43 +241,40 @@
 
 <main class="wrap">
   <section class="hero">
+    <div class="hero-copy">
     <div class="byline">by blueberrymasha</div>
     <div class="eyebrow" data-i18n="heroEyebrow">Рецепты, которые хочется сохранить</div>
     <h1 data-i18n="heroTitle">Книга семейных рецептов</h1>
     <p data-i18n="heroDescription">Здесь собраны рецепты нашей большой семьи: Карих, Пирожниковых, Болбенковых, Щербаковых, Ноздриных, Соколовых и других. Список пополняется!</p>
     <div class="hero-actions">
-      <button class="btn btn-primary" id="addRecipeHero" data-i18n="addNewRecipe">Добавить новый рецепт</button>
-      <button class="btn" onclick="document.querySelector('#recipes').scrollIntoView()" data-i18n="viewRecipes">Смотреть рецепты</button>
+      <button class="btn btn-primary" onclick="document.querySelector('#recipes').scrollIntoView()" data-i18n="viewRecipes">Смотреть рецепты</button>
+      <button class="btn" id="addRecipeHero" data-i18n="addNewRecipe">Добавить новый рецепт</button>
     </div>
     <div class="stats">
       <span><strong id="recipeCount">0</strong><span data-i18n="recipesStat">рецептов</span></span>
       <span><strong id="authorCount">0</strong><span data-i18n="authorsStat">авторов</span></span>
       <span><strong id="categoryCount">0</strong><span data-i18n="categoriesStat">категорий</span></span>
     </div>
+    </div><div class="hero-visual" id="heroVisual"></div>
   </section>
 
   <section id="recipes">
+    <div class="section-title"><h2 data-i18n="allRecipes">Все рецепты</h2><p id="resultLabel" aria-live="polite"></p></div>
     <div class="toolbar">
-      <div class="search">
-        <span>⌕</span>
-        <input id="searchInput" placeholder="Найти рецепт или ингредиент…" autocomplete="off" data-i18n-placeholder="searchPlaceholder" />
+      <div class="search"><span aria-hidden="true">⌕</span><input id="searchInput" aria-label="Поиск / Search" placeholder="Найти рецепт или ингредиент…" autocomplete="off" data-i18n-placeholder="searchPlaceholder" /></div>
+      <div class="filters">
+        <select id="authorFilter" aria-label="Автор / Author"></select>
+        <select id="timeFilter" aria-label="Время / Time"></select>
+        <button id="favoriteFilter" class="btn" aria-pressed="false"></button>
       </div>
-      <div class="chips" id="categoryChips"></div>
     </div>
-
-    <div class="section-title">
-      <div>
-        <div class="eyebrow" style="margin-bottom:6px" data-i18n="collection">Семейная коллекция</div>
-        <h2 data-i18n="allRecipes">Все рецепты</h2>
-      </div>
-      <p id="resultLabel"></p>
-    </div>
+    <div class="chips" id="categoryChips"></div>
     <div class="grid" id="recipeGrid"></div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap" data-i18n="footer">Сделано для семьи ♥ Рецепты сохраняются прямо на этом устройстве.</div>
+  <div class="wrap footer-content"><span data-i18n="footer">Сделано для семьи ♥ Рецепты сохраняются прямо на этом устройстве.</span><button class="text-button" id="photoGuideFooter" data-i18n="photoGuide"></button></div>
 </footer>
 
 <dialog id="recipeDialog">
@@ -401,7 +400,7 @@
   <div class="modal-body github-guide">
     <p id="photoGuideIntro"></p>
     <ol id="photoGuideSteps"></ol>
-    <a class="btn btn-primary" id="githubUploadLink" href="https://github.com/mariekarikh-cmd/family-recipes/upload/main/photos" target="_blank" rel="noopener">Открыть загрузку GitHub</a>
+    <a class="btn btn-primary" id="githubUploadLink" href="https://github.com/mariekarikh-cmd/family-recipes/tree/main/photos" target="_blank" rel="noopener">Открыть загрузку GitHub</a>
     <div>
       <div class="eyebrow" id="filenameTitle">Точные имена файлов</div>
       <div class="filename-list" id="filenameList"></div>
@@ -409,6 +408,8 @@
   </div>
 </dialog>
 
+<dialog id="shopDialog"><div class="modal-head"><h2 data-i18n="shopTitle">Список покупок</h2><button class="x" aria-label="Close / Закрыть" onclick="shopDialog.close()">×</button></div><div class="modal-body" id="shopBody"></div></dialog>
+<div id="timerBanner" class="timer-banner" hidden aria-live="polite"></div><div id="toast" class="toast" hidden role="status"></div>
 <script src="translations-en.js"></script>
 <script>
 const starterRecipes = [
@@ -1263,7 +1264,7 @@ document.getElementById("langRu").onclick=()=>setLanguage("ru");
 document.getElementById("langEn").onclick=()=>setLanguage("en");
 document.getElementById("filenameList").innerHTML=starterRecipes.map(recipe=>`<code>${esc(recipe.id)}.jpg</code>`).join("");
 function refresh(){updateStats();renderChips();renderRecipes();}
-applyLanguage();
 </script>
+<script src="redesign.js"></script>
 </body>
 </html>
