@@ -1,17 +1,16 @@
-# Family recipe book — redesign
+# blueberrymasha — family cookbook
 
-Static, buildless HTML/CSS/JS; no new dependencies. Serve the repository root with a static HTTP server (e.g. `python3 -m http.server 8000`) and open its URL.
+The second visual edition replaces the previous interface entirely: a bespoke book cover inspired by Russian woodcut and embroidery, a blueberry motif in reference to the author's handle, self-hosted Cyrillic/Latin Cormorant Garamond and Jost fonts (OFL), warm paper, vermilion and indigo inks, sharp corners, typographic navigation and an editorial recipe index.
 
-## What's new
-- Responsive editorial recipe collection with the original 15 recipes, English translations, and illustrations.
-- Search in both languages, categories, author and approximate duration filters, locally saved favorites.
-- Quantity calculator: multiply the original batch or select a numerical ingredient amount. Mass/volume references in kg/L accept grams/millilitres. Ranges, decimal/fractional amounts and alternative quantities are parsed; amounts without numbers remain unchanged. Steps, note, cook times, and tin sizes remain as written. Because the source recipes do not specify serving counts consistently, no serving count is invented.
-- Ingredient checklist, step-by-step cooking, timers with pause/resume and manual duration, shopping list grouped by recipe, local persistence, copy.
-- Retains original recipe editor, photo upload, family notes, localStorage migration keys.
+The original 15 recipes, English translations, photos (currently all illustrative placeholders), family notes, localStorage keys and cooking tools are retained. The new cover is an original generated illustration, not an authentic family photograph.
+
+## Features
+- Search, category/author/time filters, locally saved favorites.
+- Quantity calculator: adjusts the ingredient list by original batch or selected amount. Steps, notes, cook times and tin sizes remain as written; adjust these manually.
+- Ingredient checklist, cooking mode, timers, and shopping list.
+- Original bilingual recipe editor, photo upload, local persistence. Local additions and edits are not synchronized across devices or website origins.
 
 ## Verification
-- Original starter recipe objects identical (15), translation file and photos untouched.
-- Browser preview: desktop and 390/320 CSS pixel frames. Searched for cottage cheese, scaled 180 g to 250 g, checked ingredients, added shopping list, saved favorite, reloaded, switched RU/EN, filtered by time, used cooking mode and granola timer. No horizontal overflow observed in 390/320 frames.
-- Browser-local data is not synchronized across devices. The timer only runs while the page is open and may not alert reliably when the device/browser sleeps.
-- Original illustrative photos remain labelled as illustrations until actual photos are uploaded.
-- GitHub Pages main deployment workflow is unchanged. Review this branch before merging.
+- Desktop browser: 15 recipes shown, cover and contents rendered, search found cottage-cheese pancakes, 180 g → 250 g scaling worked, shopping list addition and cooking step progression worked.
+- Responsive layout reviewed in 390px and 320px browser frames, including a recipe dialog.
+- The GitHub Pages main branch and workflow are not changed by this draft.

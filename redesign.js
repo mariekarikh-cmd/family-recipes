@@ -10,6 +10,10 @@ UI.ru.heroEyebrow="Рецепты, которые хочется сохрани�
 UI.en.heroEyebrow="Recipes worth keeping";
 UI.ru.photoGuideSteps[1]="Откройте папку photos на GitHub, выберите нужную ветку и используйте Add file → Upload files."; UI.en.photoGuideSteps[1]="Open the photos folder on GitHub, select the intended branch, and choose Add file → Upload files."; UI.ru.photoGuideSteps[3]="После загрузки в выбранную ветку иллюстрация будет заменена фотографией."; UI.en.photoGuideSteps[3]="After the photo is uploaded to the selected branch, it replaces the illustration.";
 UI.ru.brand="Семейная книга"; UI.en.brand="Family recipe book";
+UI.ru.allRecipes="Оглавление"; UI.en.allRecipes="Contents";
+UI.ru.photoGuide="Фотографии"; UI.en.photoGuide="Photos";
+UI.ru.open="Читать рецепт"; UI.en.open="Read recipe";
+UI.ru.footer="Сделано для семьи. Добавленные рецепты сохраняются на этом устройстве."; UI.en.footer="Made for the family. Added recipes are saved on this device.";
 UI.ru.heroDescription="Рецепты семьи Карих, Пирожниковых, Болбенковых, Щербаковых, Ноздриных, Соколовых и наших близких. Передаём из поколения в поколение.";
 UI.en.heroDescription="Recipes from the Karikh, Pirozhnikov, Bolbenkov, Shcherbakov, Nozdrin, Sokolov families and friends. Passed from one generation to the next.";
 const $=id=>document.getElementById(id), tr=k=>UI[currentLanguage][k] || k;
@@ -47,9 +51,8 @@ const oldRefresh=refresh;
 refresh=function(){updateFilters();oldRefresh();renderHero()};
 function renderHero(){
  const src=recipes.find(r=>r.id==="charlotte-masha-baba-tanya")||recipes[0];
- $("heroVisual").innerHTML=src?recipeImage(src,"card")+'<button class="hero-caption" type="button"><small>'+esc(tr("feature"))+'</small>'+esc(localizedRecipe(src).title)+' ↗</button>':"";
+ $("heroVisual").innerHTML='<div class="cover-plate"><img class="cover-art" src="cover-art.webp" alt="" fetchpriority="high"></div>'+(src?'<button class="hero-caption" type="button"><small>'+esc(tr("feature"))+'</small><span>'+esc(localizedRecipe(src).title)+'</span></button>':"");
  $("heroVisual").querySelector("button")?.addEventListener("click",()=>openRecipe(src.id));
- localizePhotoBadges($("heroVisual"));
 }
 function localizePhotoBadges(root){root.querySelectorAll(".placeholder-badge").forEach(b=>b.textContent=tr("placeholder"))}
 const baseRecipeImage=recipeImage;
@@ -59,7 +62,7 @@ renderRecipes=function(){
  const list=filteredRecipes();
  $("resultLabel").textContent=tr("shown").replace("{shown}",list.length).replace("{total}",recipes.length);
  if(!list.length){grid.innerHTML='<div class="empty"><strong>'+esc(tr("empty"))+'</strong><p>'+esc(tr("emptyHelp"))+'</p><button class="btn" id="resetFilters">'+esc(tr("reset"))+'</button></div>';$("resetFilters").onclick=()=>{activeCategory="Все";authorChoice="";timeChoice="";favoriteOnly=false;searchInput.value="";refresh()};return}
- grid.innerHTML=list.map(source=>{const r=localizedRecipe(source), fav=favorites.has(source.id);return '<article class="card" tabindex="0" role="button" aria-label="'+esc(r.title)+'" data-id="'+esc(source.id)+'">'+recipeImage(source,"card")+'<button class="favorite" type="button" aria-pressed="'+fav+'" aria-label="'+esc(tr(fav?"favoriteRemove":"favoriteAdd"))+'">'+(fav?"♥":"♡")+'</button><div class="card-content"><div class="card-top"><span class="tag">'+esc(r.category||tr("other"))+'</span></div><h3>'+esc(r.title)+'</h3><div class="author">'+esc(r.author||tr("familyRecipe"))+'</div><div class="desc">'+esc(r.description||"")+'</div><div class="card-bottom"><span>'+esc(r.time||"")+'</span><span class="open-link">'+esc(tr("open"))+'</span></div></div></article>'}).join("");
+ grid.innerHTML=list.map(source=>{const r=localizedRecipe(source), fav=favorites.has(source.id);return '<article class="card" tabindex="0" role="button" aria-label="'+esc(r.title)+'" data-id="'+esc(source.id)+'">'+recipeImage(source,"card")+'<div class="card-content"><div class="card-top"><span class="tag">'+esc(r.category||tr("other"))+'</span><button class="favorite" type="button" aria-pressed="'+fav+'" aria-label="'+esc(tr(fav?"favoriteRemove":"favoriteAdd"))+'">'+(fav?"♥":"♡")+'</button></div><h3>'+esc(r.title)+'</h3><div class="author">'+esc(r.author||tr("familyRecipe"))+'</div><div class="desc">'+esc(r.description||"")+'</div><div class="card-bottom"><span>'+esc(r.time||"")+'</span><span class="open-link">'+esc(tr("open"))+'</span></div></div></article>'}).join("");
  localizePhotoBadges(grid);
  grid.querySelectorAll(".card").forEach(card=>{card.onclick=e=>{if(!e.target.closest(".favorite"))openRecipe(card.dataset.id)};card.onkeydown=e=>{if(e.target===card&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openRecipe(card.dataset.id)}};card.querySelector(".favorite").onclick=e=>{e.stopPropagation();toggleFavorite(card.dataset.id);[...grid.querySelectorAll(".card")].find(c=>c.dataset.id===card.dataset.id)?.querySelector(".favorite")?.focus()}});
 };
